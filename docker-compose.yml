@@ -65,6 +65,18 @@ services:
       retries: 12
     restart: unless-stopped
 
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.163.1
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ./infra/otel-collector/config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    ports:
+      - "127.0.0.1:4319:4318"     # OTLP/HTTP (ADR 3: one above default)
+      - "127.0.0.1:13134:13133"   # health check
+    mem_limit: 256m               # memory_limiter refuses data below this
+    # No healthcheck: the image is distroless, there is no shell to run one.
+    restart: unless-stopped
+
 volumes:
   pgdata:
   grafanadata:

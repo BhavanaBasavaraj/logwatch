@@ -1,4 +1,10 @@
-.PHONY: up down nuke ps logs psql migrate migrate-status venv seed purge-synthetic api-rebuild api-logs
+# make runs recipes in /bin/sh, which ignores zsh aliases, so a bare
+# python3 here can be a different interpreter from the one in your
+# terminal. Name the version the project is built on. Override with
+# make venv PYTHON=python3.13
+PYTHON ?= python3.12
+
+.PHONY: up down nuke ps logs psql migrate migrate-status venv seed purge-synthetic api-rebuild api-logs collector-logs smoke-span
 
 up:
 	docker compose up -d --wait
@@ -25,7 +31,7 @@ migrate-status:
 	docker compose exec postgres sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c "SELECT version, applied_at FROM schema_migrations ORDER BY version;"'
 
 venv:
-	python3 -m venv .venv
+	$(PYTHON) -m venv .venv
 	.venv/bin/pip install --upgrade pip
 	.venv/bin/pip install -r requirements.txt
 
@@ -40,3 +46,9 @@ api-rebuild:
 
 api-logs:
 	docker compose logs -f api
+
+collector-logs:
+	docker compose logs -f otel-collector
+
+smoke-span:
+	$(PYTHON) scripts/send_test_span.py

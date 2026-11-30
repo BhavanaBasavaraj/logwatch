@@ -3,8 +3,9 @@
 An OpenTelemetry-based tracing and evaluation pipeline for LLM
 applications, demonstrated against QueryGuard.
 
-Status: Phase 1 complete. Storage, dashboards and read API run on
-synthetic data; real telemetry arrives in Phase 4.
+Status: Phase 1 complete; Phase 3 in progress. Storage, dashboards and
+read API run on synthetic data. The OpenTelemetry Collector accepts OTLP
+over HTTP; real telemetry arrives in Phase 4.
 
 ## Run locally
 
@@ -21,6 +22,8 @@ synthetic data; real telemetry arrives in Phase 4.
 | Grafana  | http://localhost:3001   |
 | API docs | http://localhost:8001/docs |
 | Postgres | localhost:5433          |
+| OTLP/HTTP (Collector) | http://localhost:4319/v1/traces |
+| Collector health | http://localhost:13134 |
 
 All bound to 127.0.0.1 only. See `docs/adr/0003-non-default-ports.md`.
 
@@ -35,6 +38,8 @@ All bound to 127.0.0.1 only. See `docs/adr/0003-non-default-ports.md`.
 | `purge-synthetic`  | delete all synthetic rows                   |
 | `api-rebuild`      | rebuild and restart the API container       |
 | `psql`             | open a psql shell in the database           |
+| `collector-logs`   | follow the OTel Collector's log             |
+| `smoke-span`       | send one test span to the Collector         |
 
 ## A note on the data
 

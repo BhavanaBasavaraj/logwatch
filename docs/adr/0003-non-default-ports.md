@@ -18,6 +18,8 @@ Publish each service one above its default on the host, bound to
 | Postgres | 5433  | 5432      |
 | Grafana  | 3001  | 3000      |
 | API      | 8001  | 8000      |
+| OTel Collector, OTLP/HTTP | 4319 | 4318 |
+| OTel Collector, health    | 13134 | 13133 |
 
 Container-internal ports stay at their defaults, so service-to-service
 traffic on the Compose network is unaffected.
