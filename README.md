@@ -3,9 +3,10 @@
 An OpenTelemetry-based tracing and evaluation pipeline for LLM
 applications, demonstrated against QueryGuard.
 
-Status: Phase 1 complete; Phase 3 in progress. Storage, dashboards and
-read API run on synthetic data. The OpenTelemetry Collector accepts OTLP
-over HTTP; real telemetry arrives in Phase 4.
+Status: Phases 1 to 3 complete. QueryGuard's spans flow through the
+OpenTelemetry Collector into Kafka (`logwatch.otel.traces.v1`, OTLP/JSON,
+keyed by trace ID). Storage, dashboards and the read API still run on
+synthetic data; the consumer that writes real telemetry arrives in Phase 4.
 
 ## Run locally
 
@@ -44,6 +45,7 @@ All bound to 127.0.0.1 only. See `docs/adr/0003-non-default-ports.md`.
 | `smoke-span`       | send one test span to the Collector         |
 | `topics`           | create the Kafka topics (safe to re-run)    |
 | `kafka-logs`       | follow the Kafka broker's log               |
+| `peek-traces`      | summarise every record on the traces topic  |
 
 ## A note on the data
 

@@ -70,6 +70,11 @@ services:
     command: ["--config=/etc/otelcol-contrib/config.yaml"]
     volumes:
       - ./infra/otel-collector/config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    # Start after Kafka is healthy, so the first export does not begin
+    # with a run of connection errors.
+    depends_on:
+      kafka:
+        condition: service_healthy
     ports:
       - "127.0.0.1:4319:4318"     # OTLP/HTTP (ADR 3: one above default)
       - "127.0.0.1:13134:13133"   # health check

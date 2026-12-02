@@ -1,7 +1,8 @@
 # OpenTelemetry Collector for LogWatch.
 #
-# Step 3.1: receive OTLP over HTTP and print spans to the log (debug
-# exporter). Step 3.3 replaces debug with the Kafka exporter.
+# Receives OTLP over HTTP from QueryGuard and publishes it to Kafka, keyed
+# by trace ID (Step 3.3). A debug exporter at basic verbosity also logs one
+# line per batch, so traffic is visible without reading Kafka.
 #
 # Components declared here do nothing until listed under service.
 
@@ -30,8 +31,33 @@ processors:
     timeout: 1s
 
 exporters:
+  kafka:
+    # INTERNAL listener: the Collector is a container on the Compose network.
+    brokers: [kafka:9092]
+    traces:
+      topic: logwatch.otel.traces.v1
+      # JSON rather than protobuf: readable with the console consumer, and
+      # the Phase 4 consumer parses it with the standard library. Larger on
+      # the wire, which does not matter at this volume.
+      encoding: otlp_json
+    # Record key = trace ID, so every span of a request lands in one
+    # partition and one consumer sees the whole trace.
+    partition_traces_by_id: true
+    producer:
+      # The broker refuses auto-creation anyway; say so on this side too.
+      allow_auto_topic_creation: false
+      # A record counts as sent once the partition leader has stored it.
+      required_acks: 1
+    # While Kafka is unreachable, batches wait in this in-memory queue and
+    # are retried with growing waits for up to 5 minutes, then dropped.
+    sending_queue:
+      enabled: true
+      queue_size: 1000
+    retry_on_failure:
+      enabled: true
+      max_elapsed_time: 300s
   debug:
-    verbosity: detailed
+    verbosity: basic
 
 service:
   extensions: [health_check]
@@ -39,4 +65,5 @@ service:
     traces:
       receivers: [otlp]
       processors: [memory_limiter, batch]
-      exporters: [debug]
+      # Fan-out: each exporter receives its own copy of every batch.
+      exporters: [kafka, debug]

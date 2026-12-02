@@ -4,7 +4,7 @@
 # make venv PYTHON=python3.13
 PYTHON ?= python3.12
 
-.PHONY: up down nuke ps logs psql migrate migrate-status venv seed purge-synthetic api-rebuild api-logs collector-logs smoke-span topics kafka-logs
+.PHONY: up down nuke ps logs psql migrate migrate-status venv seed purge-synthetic api-rebuild api-logs collector-logs smoke-span topics kafka-logs peek-traces
 
 up:
 	docker compose up -d --wait
@@ -58,3 +58,12 @@ topics:
 
 kafka-logs:
 	docker compose logs -f kafka
+
+# Reads from the beginning with a throwaway group, so it commits nothing.
+peek-traces:
+	docker compose exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh \
+		--bootstrap-server localhost:9092 --topic logwatch.otel.traces.v1 \
+		--from-beginning --timeout-ms 10000 \
+		--formatter-property print.partition=true \
+		--formatter-property print.offset=true \
+		--formatter-property print.key=true | $(PYTHON) scripts/peek_traces.py
