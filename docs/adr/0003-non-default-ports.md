@@ -20,6 +20,7 @@ Publish each service one above its default on the host, bound to
 | API      | 8001  | 8000      |
 | OTel Collector, OTLP/HTTP | 4319 | 4318 |
 | OTel Collector, health    | 13134 | 13133 |
+| Kafka, EXTERNAL listener  | 9093  | 9093  |
 
 Container-internal ports stay at their defaults, so service-to-service
 traffic on the Compose network is unaffected.
@@ -29,3 +30,9 @@ traffic on the Compose network is unaffected.
 + Binding to 127.0.0.1 keeps services off the local network.
 - Documentation and curl examples must use the non-default ports;
   the README carries this table.
+
+Kafka is the one exception to "container port stays at its default".
+It listens on 9092 for other containers (advertised as kafka:9092) and
+on 9093 for the host (advertised as 127.0.0.1:9093). Kafka tells each
+client which address to reconnect to, so the published port and the
+advertised port must be the same number.

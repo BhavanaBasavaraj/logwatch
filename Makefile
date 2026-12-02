@@ -4,7 +4,7 @@
 # make venv PYTHON=python3.13
 PYTHON ?= python3.12
 
-.PHONY: up down nuke ps logs psql migrate migrate-status venv seed purge-synthetic api-rebuild api-logs collector-logs smoke-span
+.PHONY: up down nuke ps logs psql migrate migrate-status venv seed purge-synthetic api-rebuild api-logs collector-logs smoke-span topics kafka-logs
 
 up:
 	docker compose up -d --wait
@@ -52,3 +52,9 @@ collector-logs:
 
 smoke-span:
 	$(PYTHON) scripts/send_test_span.py
+
+topics:
+	./scripts/create_topics.sh
+
+kafka-logs:
+	docker compose logs -f kafka

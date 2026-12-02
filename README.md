@@ -14,6 +14,7 @@ over HTTP; real telemetry arrives in Phase 4.
     make venv
     make migrate
     make seed
+    make topics
 
 ## Ports
 
@@ -24,6 +25,7 @@ over HTTP; real telemetry arrives in Phase 4.
 | Postgres | localhost:5433          |
 | OTLP/HTTP (Collector) | http://localhost:4319/v1/traces |
 | Collector health | http://localhost:13134 |
+| Kafka (from the host) | 127.0.0.1:9093 |
 
 All bound to 127.0.0.1 only. See `docs/adr/0003-non-default-ports.md`.
 
@@ -40,6 +42,8 @@ All bound to 127.0.0.1 only. See `docs/adr/0003-non-default-ports.md`.
 | `psql`             | open a psql shell in the database           |
 | `collector-logs`   | follow the OTel Collector's log             |
 | `smoke-span`       | send one test span to the Collector         |
+| `topics`           | create the Kafka topics (safe to re-run)    |
+| `kafka-logs`       | follow the Kafka broker's log               |
 
 ## A note on the data
 

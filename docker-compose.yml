@@ -77,6 +77,51 @@ services:
     # No healthcheck: the image is distroless, there is no shell to run one.
     restart: unless-stopped
 
+  kafka:
+    image: apache/kafka:4.4.0
+    hostname: kafka
+    environment:
+      # One process is both broker and KRaft controller (combined mode).
+      # Fine for local work; production runs controllers separately.
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      # Three listeners. INTERNAL: other containers (the Collector) reach
+      # kafka:9092. EXTERNAL: your Mac reaches 127.0.0.1:9093 (ADR 3).
+      # CONTROLLER: KRaft's own traffic, never published.
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:9093,CONTROLLER://:29093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://127.0.0.1:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      # Fixed so the data volume always matches the cluster that wrote it.
+      CLUSTER_ID: FUeT9WDXTYi9Yy5rwE8SWQ
+      # Internal topics default to replication factor 3, which a single
+      # broker cannot satisfy. RF=1 is the accepted local trade-off (ADR 2).
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # A typo in a topic name must fail, not silently create a new topic.
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms512m -Xmx512m
+    ports:
+      - "127.0.0.1:9093:9093"     # EXTERNAL listener (ADR 3: one above 9092)
+    volumes:
+      - kafkadata:/var/lib/kafka/data
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-cluster.sh api-versions --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
 volumes:
   pgdata:
   grafanadata:
+  kafkadata:
